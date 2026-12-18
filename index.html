@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102535">
+  <title>Тренажёр — вахтенный механик</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #172a39;
+      background: #f2f5f7;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    header {
+      padding: 22px clamp(18px, 4vw, 56px);
+      color: #fff;
+      background: #102535;
+    }
+    header h1 { margin: 0 0 5px; font-size: clamp(20px, 3vw, 28px); }
+    header p { margin: 0; color: #bfd0dc; font-size: 14px; }
+    main { max-width: 1440px; margin: auto; padding: 24px clamp(14px, 3vw, 36px); }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    input, select, button {
+      min-height: 42px;
+      border: 1px solid #cad4dc;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+    input, select { padding: 9px 12px; }
+    #search { flex: 1 1 240px; }
+    button { padding: 9px 14px; cursor: pointer; font-weight: 600; }
+    button:hover { border-color: #3585a5; }
+    button.primary { color: white; border-color: #176f91; background: #176f91; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    .layout { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(300px, .8fr); gap: 18px; }
+    .panel, .question-card {
+      min-width: 0;
+      border: 1px solid #dde4e9;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 14px #1025350a;
+    }
+    .question-card { padding: clamp(18px, 3vw, 30px); }
+    .question-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #607484; font-size: 13px; }
+    .badge { padding: 5px 9px; border-radius: 999px; background: #eaf3f7; color: #145873; font-weight: 700; }
+    h2 { margin: 18px 0 0; font-size: clamp(19px, 2.5vw, 25px); line-height: 1.4; }
+    .answer-box { margin-top: 18px; padding: 16px; border-radius: 9px; background: #f5f8fa; }
+    .answer-box h3 { margin: 0 0 8px; font-size: 16px; }
+    .answer-box p { margin: 6px 0; line-height: 1.55; }
+    .answer-box a { color: #126684; overflow-wrap: anywhere; }
+    .answer-box.correct { background: #eaf7ed; color: #205b2b; }
+    .answer-box.incorrect { background: #fff0ed; color: #7d2f28; }
+    .options { display: grid; gap: 9px; margin-top: 20px; }
+    .option {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid #d6e0e6;
+      border-radius: 8px;
+      cursor: pointer;
+      line-height: 1.45;
+    }
+    .option:has(input:checked) { border-color: #3184a0; background: #edf7fa; }
+    .option.correct-option, .option.correct-option:has(input:checked) {
+      border-color: #38834b;
+      background: #eaf7ed;
+      color: #205b2b;
+    }
+    .option.incorrect-option, .option.incorrect-option:has(input:checked) {
+      border-color: #c45043;
+      background: #fff0ed;
+      color: #7d2f28;
+    }
+    .option input { flex: 0 0 auto; width: 18px; height: 18px; min-height: 0; margin: 1px 0 0; accent-color: #176f91; }
+    .option:has(input:disabled) { cursor: default; }
+    .muted { color: #6b7b86; font-size: 14px; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 20px; }
+    .progress { margin: 14px 0 0; color: #607484; font-size: 13px; }
+    .notes-panel { overflow: hidden; }
+    .notes-heading { padding: 14px 16px; border-bottom: 1px solid #dde4e9; font-size: 15px; }
+    .notes-content { padding: 16px; }
+    .note-text { margin: 0 0 14px; white-space: pre-line; line-height: 1.5; }
+    .note-images { display: grid; gap: 12px; }
+    .note-image { display: block; width: 100%; max-height: 420px; object-fit: contain; border: 1px solid #e1e7eb; border-radius: 6px; background: #fff; }
+    .notice { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #edd39b; border-radius: 9px; background: #fff8e9; color: #72510c; font-size: 14px; line-height: 1.45; }
+    .status { padding: 18px; border-radius: 10px; background: #fff; }
+    .status.error { border: 1px solid #e6aaa6; color: #922f27; }
+    #exam-results { margin-top: 18px; padding: clamp(18px, 3vw, 30px); }
+    #exam-score { font-size: 18px; font-weight: 700; }
+    .result-item { margin-top: 16px; padding: 16px; border: 1px solid #dde4e9; border-radius: 9px; }
+    .result-item h3 { margin: 0 0 8px; font-size: 16px; }
+    .result-item p { line-height: 1.5; }
+    .result-options { display: grid; gap: 7px; padding: 0; list-style: none; }
+    .result-option { padding: 9px 11px; border: 1px solid #d6e0e6; border-radius: 7px; }
+    .result-option.correct-option { border-color: #38834b; background: #eaf7ed; color: #205b2b; }
+    .result-option.incorrect-option { border-color: #c45043; background: #fff0ed; color: #7d2f28; }
+    [hidden] { display: none !important; }
+    @media (max-width: 850px) {
+      .layout { grid-template-columns: 1fr; }
+      .pdf-frame { height: 65vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Тренажёр «Вахтенный механик»</h1>
+    <p>Вопросы и иллюстрации загружаются из локального банка данных.</p>
+  </header>
+  <main>
+    <p class="notice">Прогресс и место остановки сохраняются автоматически отдельно для каждого режима, темы и набора вопросов. В обучении можно менять вариант до «Далее»: первое нажатие проверит ответ, следующее перейдёт к вопросу.</p>
+    <p id="key-status" class="muted" role="status"></p>
+    <section class="toolbar" aria-label="Управление тестом">
+      <select id="mode" aria-label="Режим тестирования">
+        <option value="learning">Обучение — все вопросы по порядку</option>
+        <option value="exam">Экзамен — 40 случайных вопросов</option>
+        <option value="wrong-bank">Банк ошибочных ответов</option>
+      </select>
+      <select id="training-source" aria-label="Вопросы для обучения">
+        <option value="all">Все вопросы</option>
+        <option value="errors">Только банк ошибок</option>
+      </select>
+      <select id="topic" aria-label="Тема экзамена" hidden></select>
+      <button id="start-exam" class="primary" type="button" hidden>Начать экзамен</button>
+      <button id="new-exam" type="button" hidden>Новый вариант</button>
+      <button id="stop-exam" type="button" hidden>Стоп экзамен</button>
+      <button id="restart-learning" type="button" hidden>Начать обучение заново</button>
+      <input id="search" type="search" placeholder="Поиск по ID или формулировке" aria-label="Поиск вопросов">
+      <select id="chapter" aria-label="Фильтр по разделу">
+        <option value="">Все разделы</option>
+      </select>
+      <button id="random" type="button">Случайный вопрос</button>
+    </section>
+    <div id="status" class="status" role="status">Загружаю список вопросов…</div>
+    <section id="layout" class="layout" hidden>
+      <article class="question-card">
+        <div class="question-meta">
+          <span id="question-id" class="badge"></span>
+          <span id="competency"></span>
+        </div>
+        <h2 id="prompt"></h2>
+        <p id="position" class="progress"></p>
+        <div id="options" class="options" role="group" aria-label="Варианты ответа"></div>
+        <div id="answer-box" class="answer-box" role="status" hidden></div>
+        <div class="actions">
+          <button id="knew" type="button" disabled>Знаю</button>
+          <button id="repeat" type="button" disabled>Повторить</button>
+          <button id="previous" type="button">Назад</button>
+          <button id="next" type="button">Далее</button>
+        </div>
+      </article>
+      <aside class="panel notes-panel" aria-label="Примечания к вопросу">
+        <div class="notes-heading"><strong>Примечания</strong></div>
+        <div id="notes-content" class="notes-content"></div>
+      </aside>
+    </section>
+    <section id="exam-results" class="question-card" hidden>
+      <h2>Итоги экзамена</h2>
+      <p id="exam-score"></p>
+      <p id="exam-topic" class="muted"></p>
+      <div id="exam-mistakes"></div>
+      <div class="actions">
+        <button id="restart-exam" class="primary" type="button">Новый общий экзамен</button>
+        <button id="return-learning" type="button">Вернуться к обучению</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const state = {
+      questions: [],
+      quiz: {},
+      filtered: [],
+      current: 0,
+      progress: {},
+      progressKey: "",
+      optionOrder: [],
+      selected: new Set(),
+      submitted: false,
+      mode: "learning",
+      activeTopic: "",
+      examResponses: [],
+      wrongQuestionIds: new Set(),
+      passedTopics: new Set(),
+      wrongBankKey: "",
+      sessionPrefix: "",
+      sessionId: ""
+    };
+
+    const byId = (id) => document.getElementById(id);
+
+    async function loadData() {
+      const [questionResponse, quizResponse] = await Promise.all([
+        fetch("/api/questions"),
+        fetch("/api/quiz")
+      ]);
+      if (!questionResponse.ok) throw new Error("Не удалось прочитать вопросы из PDF.");
+      if (!quizResponse.ok) {
+        const error = await quizResponse.json();
+        throw new Error(error.error || "Не удалось загрузить ключ ответов.");
+      }
+      const data = await questionResponse.json();
+      const quizData = await quizResponse.json();
+      state.questions = data.questions;
+      state.quiz = quizData.quiz;
+      byId("key-status").textContent =
+        `Подготовлено вопросов с вариантами: ${quizData.prepared_count} из ${state.questions.length}.`;
+      state.progressKey = `convpl-progress-${data.fingerprint}`;
+      state.sessionPrefix = `convpl-session-${data.fingerprint}-`;
+      try {
+        state.progress = JSON.parse(localStorage.getItem(state.progressKey) || "{}");
+      } catch {
+        state.progress = {};
+      }
+      state.wrongBankKey = `convpl-errors-${data.fingerprint}`;
+      try {
+        const savedPassedTopics = JSON.parse(
+          localStorage.getItem(`${state.sessionPrefix}passed-topics`) || "[]"
+        );
+        state.passedTopics = new Set(
+          Array.isArray(savedPassedTopics)
+            ? savedPassedTopics.filter((id) => typeof id === "string")
+            : []
+        );
+      } catch {
+        state.passedTopics = new Set();
+      }
+      const savedWrongIds = JSON.parse(localStorage.getItem(state.wrongBankKey) || "[]");
+      if (!Array.isArray(savedWrongIds) || savedWrongIds.some((id) => typeof id !== "string")) {
+        throw new Error("Сохранённый банк ошибочных ответов имеет неверный формат.");
+      }
+      state.wrongQuestionIds = new Set(savedWrongIds);
+      buildChapterFilter();
+      buildTopicFilter();
+      updateWrongBankLabel();
+      updateTrainingSourceLabel();
+      if (!restoreLastSession()) applyFilters();
+    }
+
+    function buildChapterFilter() {
+      const chapters = [...new Set(state.questions.map((q) => q.id.split(".")[1]))]
+        .sort((a, b) => Number(a) - Number(b));
+      for (const chapter of chapters) {
+        const option = document.createElement("option");
+        option.value = chapter;
+        option.textContent = `Раздел ${chapter}`;
+        byId("chapter").append(option);
+      }
+    }
+
+    function buildTopicFilter() {
+      const topics = new Map();
+      for (const question of state.questions) {
+        if (!state.quiz[question.id]) continue;
+        const { id, label } = question.topic;
+        topics.set(id, { label, count: (topics.get(id)?.count || 0) + 1 });
+      }
+      const select = byId("topic");
+      select.replaceChildren();
+      for (const [id, topic] of topics) {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent =
+          `${topic.label} (${topic.count})` +
+          (state.passedTopics.has(id) ? " — сдана" : "");
+        select.append(option);
+      }
+    }
+
+    function setMode() {
+      state.mode = byId("mode").value;
+      const isExam = state.mode === "exam";
+      const isWrongBank = state.mode === "wrong-bank";
+      byId("training-source").hidden = state.mode !== "learning";
+      for (const id of ["search", "chapter", "random"]) {
+        byId(id).hidden = isExam || isWrongBank;
+      }
+      byId("topic").hidden = !isExam;
+      byId("start-exam").hidden = !isExam;
+      byId("new-exam").hidden = !isExam;
+      byId("stop-exam").hidden = true;
+      byId("restart-learning").hidden = true;
+      byId("layout").hidden = true;
+      byId("exam-results").hidden = true;
+      if (isExam) {
+        byId("mode").disabled = false;
+        updateExamControls();
+        showStatus("Выберите тему и начните экзамен из 40 случайных вопросов.");
+      } else if (isWrongBank) {
+        byId("mode").disabled = false;
+        startWrongBankReview();
+      } else {
+        byId("mode").disabled = false;
+        state.activeTopic = "";
+        state.examResponses = [];
+        applyFilters();
+      }
+    }
+
+    function updateWrongBankLabel() {
+      const option = byId("mode").querySelector('option[value="wrong-bank"]');
+      option.textContent = `Банк ошибочных ответов (${state.wrongQuestionIds.size})`;
+      updateTrainingSourceLabel();
+    }
+
+    function updateTrainingSourceLabel() {
+      const option = byId("training-source").querySelector('option[value="errors"]');
+      option.textContent = `Только банк ошибок (${state.wrongQuestionIds.size})`;
+    }
+
+    function sessionStorageKey(sessionId) {
+      return `${state.sessionPrefix}${sessionId}`;
+    }
+
+    function readSession(sessionId) {
+      const serialized = localStorage.getItem(sessionStorageKey(sessionId));
+      if (!serialized) return null;
+      const session = JSON.parse(serialized);
+      if (
+        !session ||
+        typeof session !== "object" ||
+        !Array.isArray(session.questionIds) ||
+        !Number.isInteger(session.current)
+      ) {
+        throw new Error("Сохранённая сессия тестирования имеет неверный формат.");
+      }
+      return session;
+    }
+
+    function saveCurrentSession() {
+      if (!state.sessionId || !state.filtered.length) return;
+      const session = {
+        mode: state.mode,
+        trainingSource: byId("training-source").value,
+        chapter: byId("chapter").value,
+        query: byId("search").value.trim(),
+        topic: state.activeTopic,
+        questionIds: state.filtered.map((question) => question.id),
+        current: state.current,
+        selectedOptions: [...state.selected],
+        examResponses: state.examResponses
+      };
+      localStorage.setItem(sessionStorageKey(state.sessionId), JSON.stringify(session));
+      localStorage.setItem(`${state.sessionPrefix}last`, state.sessionId);
+      if (state.mode === "exam") updateExamControls();
+    }
+
+    function clearCurrentSession() {
+      if (!state.sessionId) return;
+      localStorage.removeItem(sessionStorageKey(state.sessionId));
+      if (localStorage.getItem(`${state.sessionPrefix}last`) === state.sessionId) {
+        localStorage.removeItem(`${state.sessionPrefix}last`);
+      }
+    }
+
+    function restoreQuestionOrder(savedIds, availableQuestions) {
+      if (!Array.isArray(savedIds)) return availableQuestions;
+      const availableById = new Map(
+        availableQuestions.map((question) => [question.id, question])
+      );
+      const ordered = savedIds
+        .map((questionId) => availableById.get(questionId))
+        .filter(Boolean);
+      const orderedIds = new Set(ordered.map((question) => question.id));
+      return [...ordered, ...availableQuestions.filter((question) => !orderedIds.has(question.id))];
+    }
+
+    function restoreLastSession() {
+      const sessionId = localStorage.getItem(`${state.sessionPrefix}last`);
+      if (!sessionId) return false;
+      const saved = readSession(sessionId);
+      if (!saved) return false;
+      if (saved.mode === "exam" && typeof saved.topic === "string") {
+        byId("mode").value = "exam";
+        state.mode = "exam";
+        if ([...byId("topic").options].some((option) => option.value === saved.topic)) {
+          byId("topic").value = saved.topic;
+        }
+        updateExamControls();
+        startExam();
+      } else if (saved.mode === "wrong-bank") {
+        byId("mode").value = "wrong-bank";
+        state.mode = "wrong-bank";
+        startWrongBankReview();
+      } else if (saved.mode === "learning") {
+        byId("mode").value = "learning";
+        state.mode = "learning";
+        byId("training-source").value =
+          saved.trainingSource === "errors" ? "errors" : "all";
+        byId("chapter").value = saved.chapter || "";
+        byId("search").value = saved.query || "";
+        applyFilters();
+      } else {
+        throw new Error("Неизвестный режим в сохранённой сессии.");
+      }
+      byId("key-status").textContent += " Последняя сессия восстановлена.";
+      return true;
+    }
+
+    function saveWrongBank() {
+      localStorage.setItem(
+        state.wrongBankKey,
+        JSON.stringify([...state.wrongQuestionIds])
+      );
+      updateWrongBankLabel();
+    }
+
+    function addWrongAnswers(questionIds) {
+      for (const questionId of questionIds) state.wrongQuestionIds.add(questionId);
+      saveWrongBank();
+    }
+
+    function startWrongBankReview() {
+      state.activeTopic = "";
+      state.examResponses = [];
+      state.sessionId = "wrong-bank";
+      const saved = readSession(state.sessionId);
+      const available = state.questions.filter((question) =>
+        state.quiz[question.id] && state.wrongQuestionIds.has(question.id)
+      );
+      state.filtered = restoreQuestionOrder(saved?.questionIds, available);
+      state.current = Math.min(saved?.current || 0, state.filtered.length - 1);
+      state.selected = new Set(
+        (saved?.selectedOptions || []).filter((id) =>
+          state.quiz[state.filtered[state.current]?.id]?.options.some((option) => option.id === id)
+        )
+      );
+      byId("exam-results").hidden = true;
+      if (!state.filtered.length) {
+        byId("layout").hidden = true;
+        showStatus("Банк пока пуст. Ошибочные ответы из обучения и экзаменов будут добавляться сюда.");
+        return;
+      }
+      byId("status").hidden = true;
+      byId("layout").hidden = false;
+      renderQuestion(Boolean(saved));
+    }
+
+    function updateExamControls() {
+      const topicId = byId("topic").value;
+      const saved = topicId ? readSession(`exam:${topicId}`) : null;
+      const resumable = saved?.questionIds?.length === 40;
+      byId("start-exam").textContent = resumable
+        ? `Продолжить экзамен (${Math.min(saved.current + 1, 40)} из 40)`
+        : state.passedTopics.has(topicId)
+          ? "Повторить сданную тему"
+          : `Начать тему (${state.passedTopics.size} из 4 сдано)`;
+      byId("new-exam").hidden =
+        !resumable || state.mode !== "exam" || !byId("layout").hidden;
+    }
+
+    function startExam(forceNew = false) {
+      const topicId = byId("topic").value;
+      const sessionId = `exam:${topicId}`;
+      const pool = state.questions.filter((question) =>
+        state.quiz[question.id] && question.topic.id === topicId
+      );
+      if (pool.length < 40) {
+        showStatus(`Для выбранной темы найдено только ${pool.length} вопросов; нужно не менее 40.`, true);
+        return;
+      }
+      if (forceNew) localStorage.removeItem(sessionStorageKey(sessionId));
+      const saved = forceNew ? null : readSession(sessionId);
+      const poolIds = new Set(pool.map((question) => question.id));
+      const savedIds = saved?.questionIds;
+      const canResume = Array.isArray(savedIds) &&
+        savedIds.length === 40 &&
+        new Set(savedIds).size === 40 &&
+        savedIds.every((id) => poolIds.has(id));
+      state.activeTopic = topicId;
+      state.sessionId = sessionId;
+      state.filtered = canResume
+        ? restoreQuestionOrder(savedIds, pool).slice(0, 40)
+        : shuffle(pool).slice(0, 40);
+      state.examResponses = canResume && Array.isArray(saved.examResponses)
+        ? saved.examResponses
+        : [];
+      state.current = canResume
+        ? Math.max(0, Math.min(saved.current, 39))
+        : 0;
+      const currentOptions = state.quiz[state.filtered[state.current].id].options;
+      state.selected = new Set(
+        canResume
+          ? (saved.selectedOptions || []).filter((id) =>
+              currentOptions.some((option) => option.id === id)
+            )
+          : []
+      );
+      byId("status").hidden = true;
+      byId("exam-results").hidden = true;
+      byId("layout").hidden = false;
+      byId("mode").disabled = true;
+      byId("stop-exam").hidden = false;
+      if (state.examResponses.length >= 40) {
+        finishExam().catch((error) => showStatus(error.message, true));
+        return;
+      }
+      renderQuestion(canResume);
+    }
+
+    function applyFilters() {
+      if (state.mode !== "learning") return;
+      const query = byId("search").value.trim().toLocaleLowerCase("ru");
+      const chapter = byId("chapter").value;
+      const errorsOnly = byId("training-source").value === "errors";
+      const available = state.questions.filter((q) => state.quiz[q.id] &&
+        (!errorsOnly || state.wrongQuestionIds.has(q.id)) &&
+        (!chapter || q.id.split(".")[1] === chapter) &&
+        (!query || `${q.id} ${q.prompt} ${q.competency}`.toLocaleLowerCase("ru").includes(query))
+      );
+      state.sessionId =
+        `learning:${errorsOnly ? "errors" : "all"}:${chapter || "all"}:${query}`;
+      const saved = readSession(state.sessionId);
+      state.filtered = restoreQuestionOrder(saved?.questionIds, available);
+      if (state.filtered.length === 0) {
+        byId("layout").hidden = true;
+        showStatus(errorsOnly
+          ? "В банке пока нет ошибочных ответов для повторения."
+          : "Для заданного поиска пока нет вопросов с проверенными вариантами.");
+        return;
+      }
+      byId("status").hidden = true;
+      byId("exam-results").hidden = true;
+      byId("layout").hidden = false;
+      state.current = saved
+        ? Math.max(0, Math.min(saved.current, state.filtered.length - 1))
+        : 0;
+      const currentOptions = state.quiz[state.filtered[state.current].id].options;
+      state.selected = new Set(
+        (saved?.selectedOptions || []).filter((id) =>
+          currentOptions.some((option) => option.id === id)
+        )
+      );
+      renderQuestion(Boolean(saved));
+    }
+
+    function showStatus(message, isError = false) {
+      const status = byId("status");
+      status.hidden = false;
+      status.className = isError ? "status error" : "status";
+      status.textContent = message;
+    }
+
+    function renderQuestion(preserveSelection = false) {
+      const question = state.filtered[state.current];
+      const quizQuestion = state.quiz[question.id];
+      state.optionOrder = shuffle(quizQuestion.options);
+      if (!preserveSelection) state.selected = new Set();
+      state.submitted = false;
+      byId("question-id").textContent = question.id;
+      byId("competency").textContent =
+        `Тема: ${question.topic.label} · Компетенция: ${question.competency}`;
+      byId("prompt").textContent = question.prompt;
+      byId("position").textContent =
+        `Вопрос ${state.current + 1} из ${state.filtered.length}` +
+        (state.mode === "learning" && state.progress[question.id]
+          ? ` · ${state.progress[question.id]}`
+          : "");
+      renderOptions(quizQuestion);
+      renderNotes(question.notes, quizQuestion.notes_as_options);
+      byId("answer-box").hidden = true;
+      byId("answer-box").replaceChildren();
+      byId("knew").disabled = true;
+      byId("repeat").disabled = true;
+      const isExam = state.mode === "exam";
+      const isReview = state.mode === "wrong-bank";
+      byId("knew").hidden = isExam;
+      byId("repeat").hidden = isExam;
+      byId("previous").hidden = isExam;
+      byId("previous").disabled = isExam || state.current === 0;
+      if (isExam) {
+        byId("next").hidden = !quizQuestion.multiple;
+        byId("next").textContent =
+          state.current === state.filtered.length - 1
+            ? "Ответить и завершить"
+            : "Ответить и далее";
+        byId("next").disabled =
+          !quizQuestion.multiple || state.selected.size === 0;
+      } else {
+        byId("next").hidden = false;
+        byId("next").textContent = state.submitted
+          ? state.current === state.filtered.length - 1
+            ? isReview ? "Завершить повторение" : "Конец списка"
+            : "Следующий вопрос"
+          : "Далее";
+        byId("next").disabled = state.submitted
+          ? !isReview && state.current >= state.filtered.length - 1
+          : state.selected.size === 0;
+      }
+      saveCurrentSession();
+    }
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function renderOptions(quizQuestion) {
+      const container = byId("options");
+      container.replaceChildren();
+      for (const option of state.optionOrder) {
+        const label = document.createElement("label");
+        label.className = "option";
+        const input = document.createElement("input");
+        input.type = quizQuestion.multiple ? "checkbox" : "radio";
+        input.name = "answer";
+        input.value = option.id;
+        input.checked = state.selected.has(option.id);
+        input.addEventListener("change", () => selectOption(option.id, input.checked, quizQuestion.multiple));
+        const text = document.createElement("span");
+        text.textContent = option.text;
+        label.append(input, text);
+        container.append(label);
+      }
+    }
+
+    function selectOption(optionId, checked, multiple) {
+      if (state.submitted) return;
+      if (!multiple) state.selected.clear();
+      if (checked) state.selected.add(optionId);
+      else state.selected.delete(optionId);
+      saveCurrentSession();
+      const quizQuestion = state.quiz[state.filtered[state.current].id];
+      if (state.mode === "exam" && !multiple && checked) {
+        submitAnswer().catch((error) => {
+          state.submitted = false;
+          for (const input of byId("options").querySelectorAll("input")) input.disabled = false;
+          showStatus(error.message, true);
+        });
+        return;
+      }
+      byId("next").disabled = state.selected.size === 0;
+      if (state.mode === "exam" && quizQuestion.multiple) {
+        byId("next").textContent =
+          state.current === state.filtered.length - 1
+            ? "Ответить и завершить"
+            : "Ответить и далее";
+      }
+    }
+
+    function renderNotes(notes, notesAsOptions) {
+      const container = byId("notes-content");
+      container.replaceChildren();
+      const displayedText = notesAsOptions ? notes.option_instruction : notes.text;
+      if (displayedText) {
+        const text = document.createElement("p");
+        text.className = "note-text";
+        text.textContent = displayedText;
+        container.append(text);
+      }
+      if (notes.images.length) {
+        const images = document.createElement("div");
+        images.className = "note-images";
+        for (const source of notes.images) {
+          const image = document.createElement("img");
+          image.className = "note-image";
+          image.src = source;
+          image.alt = `Иллюстрация к заданию ${byId("question-id").textContent}`;
+          image.loading = "lazy";
+          images.append(image);
+        }
+        container.append(images);
+      }
+      if (!container.childElementCount) {
+        const empty = document.createElement("p");
+        empty.className = "muted";
+        empty.textContent = "Для этого задания примечаний с текстом или рисунками нет.";
+        container.append(empty);
+      }
+    }
+
+    async function submitAnswer() {
+      const question = state.filtered[state.current];
+      const selectedOptions = [...state.selected];
+      byId("next").disabled = true;
+      if (state.mode === "exam") {
+        state.examResponses.push({
+          question_id: question.id,
+          selected_options: selectedOptions
+        });
+        state.submitted = true;
+        for (const input of byId("options").querySelectorAll("input")) input.disabled = true;
+        if (state.current === state.filtered.length - 1) {
+          saveCurrentSession();
+          await finishExam();
+        } else {
+          state.current += 1;
+          state.selected = new Set();
+          saveCurrentSession();
+          renderQuestion();
+        }
+        return;
+      }
+      state.submitted = true;
+      const response = await fetch("/api/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question_id: question.id,
+          selected_options: selectedOptions
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        state.submitted = false;
+        throw new Error(result.error || "Не удалось проверить ответ.");
+      }
+      for (const input of byId("options").querySelectorAll("input")) input.disabled = true;
+      highlightOptions(result.correct_options.map((option) => option.id), selectedOptions);
+      const box = byId("answer-box");
+      box.replaceChildren();
+      box.hidden = false;
+      box.className = result.correct ? "answer-box correct" : "answer-box incorrect";
+      const heading = document.createElement("h3");
+      heading.textContent = result.correct ? "Верно" : "Неверно";
+      box.append(heading);
+      if (!result.correct) {
+        const correctText = result.correct_options.map((option) => option.text).join("; ");
+        const correct = document.createElement("p");
+        correct.textContent = `Правильный ответ: ${correctText}`;
+        box.append(correct);
+      }
+      const explanation = document.createElement("p");
+      explanation.textContent = result.explanation;
+      const explanationHeading = document.createElement("h3");
+      explanationHeading.textContent = "Пояснение к ответу";
+      box.append(explanationHeading);
+      box.append(explanation);
+      const sourcesHeading = document.createElement("h3");
+      sourcesHeading.textContent = "Источники для сверки";
+      box.append(sourcesHeading);
+      for (const source of result.sources) {
+        const row = document.createElement("p");
+        if (source.url) {
+          const link = document.createElement("a");
+          link.href = source.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = source.title;
+          row.append(link);
+        } else {
+          row.append(document.createTextNode(source.title));
+        }
+        if (source.reference) row.append(` — ${source.reference}`);
+        if (source.checked_on) row.append(` · проверено ${source.checked_on}`);
+        box.append(row);
+        if (source.quote) {
+          const quoteLabel = document.createElement("p");
+          quoteLabel.textContent = "Цитата из источника:";
+          const quote = document.createElement("blockquote");
+          quote.textContent = `«${source.quote}»`;
+          box.append(quoteLabel);
+          box.append(quote);
+        }
+      }
+      byId("knew").disabled = false;
+      byId("repeat").disabled = false;
+      state.progress[question.id] = result.correct ? "верно" : "ошибка";
+      localStorage.setItem(state.progressKey, JSON.stringify(state.progress));
+      if (!result.correct) {
+        addWrongAnswers([question.id]);
+      } else if (
+        (state.mode === "wrong-bank" ||
+          (state.mode === "learning" && byId("training-source").value === "errors")) &&
+        state.wrongQuestionIds.has(question.id)
+      ) {
+        state.wrongQuestionIds.delete(question.id);
+        saveWrongBank();
+      }
+      byId("position").textContent =
+        `Вопрос ${state.current + 1} из ${state.filtered.length} · ${state.progress[question.id]}`;
+      byId("next").textContent =
+        state.current === state.filtered.length - 1
+          ? state.mode === "wrong-bank"
+            ? "Завершить повторение"
+            : "Завершить обучение"
+          : "Следующий вопрос";
+      byId("next").disabled = false;
+    }
+
+    function highlightOptions(correctOptions, selectedOptions) {
+      const correct = new Set(correctOptions);
+      const selected = new Set(selectedOptions);
+      for (const input of byId("options").querySelectorAll("input")) {
+        const label = input.closest(".option");
+        label.classList.toggle("correct-option", correct.has(input.value));
+        label.classList.toggle(
+          "incorrect-option",
+          selected.has(input.value) && !correct.has(input.value)
+        );
+      }
+    }
+
+    async function finishExam(stopped = false) {
+      const next = byId("next");
+      next.disabled = true;
+      const response = await fetch("/api/exam/grade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          topic: state.activeTopic,
+          responses: state.examResponses,
+          stopped
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Не удалось подвести итоги экзамена.");
+      addWrongAnswers(result.mistakes.map((mistake) => mistake.question_id));
+      clearCurrentSession();
+      if (result.passed) {
+        state.passedTopics.add(state.activeTopic);
+        localStorage.setItem(
+          `${state.sessionPrefix}passed-topics`,
+          JSON.stringify([...state.passedTopics])
+        );
+        buildTopicFilter();
+        const nextTopic = [...byId("topic").options].find(
+          (option) => !state.passedTopics.has(option.value)
+        );
+        if (nextTopic) byId("topic").value = nextTopic.value;
+      }
+      updateExamControls();
+      if (stopped || state.passedTopics.size >= 4) {
+        byId("mode").disabled = false;
+        byId("stop-exam").hidden = true;
+      } else {
+        byId("mode").disabled = true;
+        byId("stop-exam").hidden = false;
+      }
+      renderExamResults(result);
+    }
+
+    function renderExamResults(result) {
+      byId("layout").hidden = true;
+      byId("status").hidden = true;
+      byId("exam-results").hidden = false;
+      byId("exam-score").textContent =
+        `Результат: ${result.correct_count} из ${result.total} (${result.percent}%).`;
+      byId("exam-topic").textContent =
+        `${result.topic}. Рубеж: ${result.pass_percent}%. ` +
+        (result.passed ? "Результат достигнут." : "Нужно продолжить обучение.");
+      byId("exam-topic").textContent +=
+        ` Пройдено тем: ${state.passedTopics.size} из 4.`;
+      byId("return-learning").hidden =
+        !result.stopped && state.passedTopics.size < 4;
+      byId("restart-exam").textContent =
+        result.passed && state.passedTopics.size < 4
+          ? "Перейти к следующей теме"
+          : result.passed
+            ? "Новый экзамен"
+            : "Пересдать эту тему";
+      const container = byId("exam-mistakes");
+      container.replaceChildren();
+      if (!result.mistakes.length) {
+        const message = document.createElement("p");
+        message.className = "answer-box correct";
+        message.textContent = "Ошибок нет — все ответы верны.";
+        container.append(message);
+        return;
+      }
+      const heading = document.createElement("h3");
+      heading.textContent = `Неверные ответы: ${result.mistakes.length}`;
+      container.append(heading);
+      for (const mistake of result.mistakes) {
+        const item = document.createElement("article");
+        item.className = "result-item";
+        const title = document.createElement("h3");
+        title.textContent = mistake.question_id;
+        const prompt = document.createElement("p");
+        prompt.textContent = mistake.prompt;
+        const options = document.createElement("ul");
+        options.className = "result-options";
+        for (const option of mistake.selected_options) {
+          const row = document.createElement("li");
+          row.className = `result-option ${option.correct ? "correct-option" : "incorrect-option"}`;
+          row.textContent = `Ваш ответ: ${option.text}`;
+          options.append(row);
+        }
+        const selectedIds = new Set(
+          mistake.selected_options.map((option) => option.id)
+        );
+        for (const option of mistake.correct_options) {
+          if (selectedIds.has(option.id)) continue;
+          const row = document.createElement("li");
+          row.className = "result-option correct-option";
+          row.textContent = `Правильный ответ: ${option.text}`;
+          options.append(row);
+        }
+        item.append(title, prompt, options);
+        container.append(item);
+      }
+    }
+
+    function mark(status) {
+      const question = state.filtered[state.current];
+      state.progress[question.id] = status;
+      localStorage.setItem(state.progressKey, JSON.stringify(state.progress));
+      saveCurrentSession();
+      byId("position").textContent =
+        `Вопрос ${state.current + 1} из ${state.filtered.length} · ${status}`;
+    }
+
+    byId("search").addEventListener("input", () => {
+      state.current = 0;
+      applyFilters();
+    });
+    byId("chapter").addEventListener("change", () => {
+      state.current = 0;
+      applyFilters();
+    });
+    byId("mode").addEventListener("change", setMode);
+    byId("restart-learning").addEventListener("click", () => {
+      state.current = 0;
+      applyFilters();
+      byId("restart-learning").hidden = true;
+    });
+    byId("stop-exam").addEventListener("click", () => {
+      finishExam(true).catch((error) => showStatus(error.message, true));
+    });
+    byId("topic").addEventListener("change", updateExamControls);
+    byId("training-source").addEventListener("change", () => {
+      state.current = 0;
+      applyFilters();
+    });
+    byId("start-exam").addEventListener("click", startExam);
+    byId("new-exam").addEventListener("click", () => startExam(true));
+    byId("restart-exam").addEventListener("click", startExam);
+    byId("return-learning").addEventListener("click", () => {
+      byId("mode").value = "learning";
+      setMode();
+    });
+    byId("random").addEventListener("click", () => {
+      if (state.filtered.length < 2) return;
+      let next = state.current;
+      while (next === state.current) next = Math.floor(Math.random() * state.filtered.length);
+      state.current = next;
+      renderQuestion();
+    });
+    byId("knew").addEventListener("click", () => mark("знаю"));
+    byId("repeat").addEventListener("click", () => mark("повторить"));
+    byId("previous").addEventListener("click", () => {
+      state.current -= 1;
+      renderQuestion();
+    });
+    byId("next").addEventListener("click", () => {
+      if (state.mode === "exam") {
+        submitAnswer().catch((error) => {
+          showStatus(error.message, true);
+        });
+        return;
+      }
+      if (!state.submitted) {
+        submitAnswer().catch((error) => {
+          if (!state.submitted) {
+            byId("next").disabled = state.selected.size === 0;
+          }
+          showStatus(error.message, true);
+        });
+        return;
+      }
+      if (state.mode === "wrong-bank") {
+        let next = state.current + 1;
+        while (
+          next < state.filtered.length &&
+          !state.wrongQuestionIds.has(state.filtered[next].id)
+        ) next += 1;
+        if (next >= state.filtered.length) {
+          byId("layout").hidden = true;
+          showStatus(
+            state.wrongQuestionIds.size
+              ? `Повторение завершено. В банке осталось вопросов: ${state.wrongQuestionIds.size}. Выберите режим банка, чтобы повторить их.`
+              : "Банк пуст — все вопросы повторения отвечены верно."
+          );
+          return;
+        }
+        state.current = next;
+        renderQuestion();
+        return;
+      }
+      if (state.current >= state.filtered.length - 1) {
+        byId("layout").hidden = true;
+        clearCurrentSession();
+        byId("restart-learning").hidden = true;
+        if (state.mode === "learning") {
+          byId("restart-learning").textContent =
+            byId("training-source").value === "errors"
+              ? "Повторить банк ошибок заново"
+              : "Начать обучение заново";
+          byId("restart-learning").hidden = false;
+        }
+        showStatus(
+          byId("training-source").value === "errors"
+            ? "Повторение вопросов из банка ошибок завершено."
+            : "Обучение завершено. Вы можете сменить режим или начать обучение заново."
+        );
+        return;
+      }
+      state.current += 1;
+      renderQuestion();
+    });
+
+    loadData().catch((error) => showStatus(error.message, true));
+  </script>
+</body>
+</html>
