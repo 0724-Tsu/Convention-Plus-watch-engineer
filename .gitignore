@@ -7,10 +7,6 @@ venv/
 
 # User-supplied or generated test-bank material; verify redistribution rights
 # before removing these exclusions.
-/questions.json
-/answers.json
-/notes.json
-/assets/notes/*.jpg
 
 # Local source documents
 *.pdf
